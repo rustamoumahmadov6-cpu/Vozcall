@@ -1,84 +1,65 @@
 package tj.rustam.vozcall
 
+import android.content.Intent
 import android.os.Bundle
+import android.view.ViewGroup
 import android.widget.Button
-import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import tj.rustam.vozcall.auth.PhoneAuthService
-import tj.rustam.vozcall.auth.SessionStore
-import tj.rustam.vozcall.core.AppConfig
+import tj.rustam.vozcall.call.CallType
+import tj.rustam.vozcall.ui.ChatCallActivity
+import tj.rustam.vozcall.ui.ContactsHistoryActivity
 
 class MainActivity : AppCompatActivity() {
-
-    private lateinit var sessionStore: SessionStore
-    private val phoneAuthService = PhoneAuthService()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        sessionStore = SessionStore(this)
-
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 96, 48, 48)
-        }
-
-        val title = TextView(this).apply {
-            text = "${AppConfig.APP_NAME} — Мушоирати онлайн"
-            textSize = 22f
-        }
-
-        val statusText = TextView(this).apply {
-            textSize = 15f
-            setPadding(0, 24, 0, 24)
-        }
-
-        val phoneInput = EditText(this).apply {
-            hint = "Рақами телефон (+992901234567)"
-            setText(AppConfig.DEFAULT_COUNTRY_CODE)
-        }
-
-        val sendOtpBtn = Button(this).apply {
-            text = "Фиристодани рамзи OTP"
-        }
-
-        val logoutBtn = Button(this).apply {
-            text = "Баромадан аз аккаунт"
-        }
-
-        fun refreshUi() {
-            val activeSession = sessionStore.loadSession()
-            if (activeSession != null) {
-                statusText.text = "Воридшуда: ${activeSession.phoneNumber}"
-                logoutBtn.isEnabled = true
-            } else {
-                statusText.text = "Барои оғоз рақами телефонро ворид кунед."
-                logoutBtn.isEnabled = false
-            }
-        }
-
-        sendOtpBtn.setOnClickListener {
-            val result = phoneAuthService.requestOtp(phoneInput.text.toString())
-            statusText.text = result.fold(
-                onSuccess = { normalized -> "Рамз ба $normalized фиристода шуд (омода ба тасдиқ)." },
-                onFailure = { err -> "Хатогӣ: ${err.message}" }
+            setPadding(40, 48, 40, 48)
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
             )
         }
 
-        logoutBtn.setOnClickListener {
-            sessionStore.clearSession()
-            refreshUi()
+        val titleView = TextView(this).apply {
+            text = "VozCall"
+            textSize = 28f
+            setPadding(0, 0, 0, 12)
         }
 
-        root.addView(title)
-        root.addView(statusText)
-        root.addView(phoneInput)
-        root.addView(sendOtpBtn)
-        root.addView(logoutBtn)
-        setContentView(root)
+        val subtitleView = TextView(this).apply {
+            text = "Чат, зангҳои овозӣ ва видеоӣ"
+            textSize = 15f
+            setPadding(0, 0, 0, 32)
+        }
 
-        refreshUi()
+        val contactsBtn = Button(this).apply {
+            text = "Контактҳо ва таърихи сӯҳбатҳо"
+            setOnClickListener {
+                startActivity(Intent(this@MainActivity, ContactsHistoryActivity::class.java))
+            }
+        }
+
+        val quickCallBtn = Button(this).apply {
+            text = "Кушодани экрани чат ва занг"
+            setOnClickListener {
+                val intent = Intent(this@MainActivity, ChatCallActivity::class.java).apply {
+                    putExtra("extra_peer_phone", "+992 90 123 45 67")
+                    putExtra("extra_call_type", CallType.AUDIO.name)
+                }
+                startActivity(intent)
+            }
+        }
+
+        root.addView(titleView)
+        root.addView(subtitleView)
+        root.addView(contactsBtn)
+        root.addView(quickCallBtn)
+
+        setContentView(root)
     }
 }
