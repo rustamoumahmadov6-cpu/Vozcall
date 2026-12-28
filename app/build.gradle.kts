@@ -15,9 +15,26 @@ android {
         versionName = "0.1.0-alpha"
     }
 
+    signingConfigs {
+        create("release") {
+            val storeFilePath = System.getenv("VOZCALL_KEYSTORE_PATH")
+            if (!storeFilePath.isNullOrBlank()) {
+                storeFile = file(storeFilePath)
+                storePassword = System.getenv("VOZCALL_STORE_PASSWORD")
+                keyAlias = System.getenv("VOZCALL_KEY_ALIAS")
+                keyPassword = System.getenv("VOZCALL_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("release")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 
