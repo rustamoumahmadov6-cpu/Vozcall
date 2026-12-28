@@ -29,3 +29,26 @@ jobs:
         with:
           name: VozCall-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+      - name: Decode release keystore
+        if: env.KEYSTORE_BASE64 != ''
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > vozcall-release.jks
+
+      - name: Build Release APK
+        if: env.KEYSTORE_BASE64 != ''
+        env:
+          VOZCALL_KEYSTORE_PATH: vozcall-release.jks
+          VOZCALL_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          VOZCALL_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          VOZCALL_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease
+
+      - name: Upload Release APK
+        if: env.KEYSTORE_BASE64 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: VozCall-release-apk
+          path: app/build/outputs/apk/release/*.apk
